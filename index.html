@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="bn" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SerajulMusic — ST</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --card: #181e28;
+      --card-hover: #212936;
+      --text: #f3f6fb;
+      --muted: #98a2b3;
+      --gold: #f5c542;
+      --teal: #2bc5b4;
+      --danger: #ff5c6c;
+      --border: #252f3f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 135px;
+      min-height: 100vh;
+    }
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 19, 26, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold), var(--teal));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(43, 197, 180, 0.25);
+      flex-shrink: 0;
+    }
+    .logo-box svg { width: 28px; height: 28px; }
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--gold), var(--teal));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+    .brand-text span {
+      font-size: 10px;
+      color: var(--muted);
+      display: block;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    select.lang-select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    /* Main Container */
+    main { padding: 14px; max-width: 720px; margin: 0 auto; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #1b2a3b, #123134);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hero h2 { font-size: 17px; color: var(--gold); margin-bottom: 4px; }
+    .hero p { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .hero-btn {
+      background: linear-gradient(135deg, var(--gold), var(--teal));
+      color: #0b1116;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Filter Pills */
+    .pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 6px;
+    }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill.active {
+      background: var(--teal);
+      color: #081214;
+      font-weight: 700;
+      border-color: var(--teal);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 3-Column Song Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .song-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease;
+    }
+    .song-card:active { transform: scale(0.97); }
+    .cover {
+      aspect-ratio: 1 / 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      cursor: pointer;
+    }
+    .dur {
+      position: absolute;
+      bottom: 5px;
+      right: 5px;
+      background: rgba(0,0,0,0.68);
+      color: #fff;
+      font-size: 9px;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .song-info { padding: 7px; }
+    .song-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .song-cat {
+      font-size: 9.5px;
+      color: var(--teal);
+      margin-top: 2px;
+    }
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .icon-btn.liked { color: var(--danger); }
+    .play-sm {
+      background: var(--teal);
+      color: #081214;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Forms & Panels */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .panel h3 { font-size: 15px; margin-bottom: 10px; color: var(--gold); }
+    input, textarea, select.full {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    button.primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold), var(--teal));
+      color: #091014;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--card-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tab-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-bottom: 12px;
+    }
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .list-item:last-child { border-bottom: none; }
+
+    /* Mini Player */
+    .mini-player {
+      position: fixed;
+      bottom: 62px;
+      left: 8px;
+      right: 8px;
+      background: #1c2432;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 45;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .mini-meta { flex: 1; min-width: 0; }
+    .mini-meta b { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-meta small { font-size: 10.5px; color: var(--muted); }
+    .mini-ctrl { display: flex; gap: 8px; align-items: center; }
+
+    /* Bottom Navigation */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      background: #10151d;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 50;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 10.5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    nav button.active { color: var(--teal); font-weight: 700; }
+    nav button span.ico { font-size: 17px; }
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--teal);
+      color: #081214;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      z-index: 99;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo-box" title="ST Brand Logo">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <text x="8" y="42" font-size="28" font-weight="900" fill="#0b1116" font-family="system-ui, sans-serif">ST</text>
+        <rect x="46" y="20" width="4" height="24" rx="2" fill="#0b1116"/>
+        <rect x="52" y="14" width="4" height="36" rx="2" fill="#0b1116"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>SerajulMusic</h1>
+      <span>ST Original Edition</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <select class="lang-select" id="langSelect" onchange="changeLang(this.value)"></select>
+  </div>
+</header>
+
+<div class="toast" id="toast"></div>
+
+<main>
+  <!-- HOME -->
+  <section id="page-home" class="page active">
+    <div class="hero">
+      <div>
+        <h2 id="t-heroTitle">স্বাগতম SerajulMusic-এ</h2>
+        <p id="t-heroSub">এক সারিতে ৩টি করে অরিজিনাল গান, গজল ও ডিজে রিমিক্স উপভোগ করুন।</p>
+      </div>
+      <button class="hero-btn" onclick="playSong(0)">▶ <span id="t-playAll">প্লে</span></button>
+    </div>
+
+    <div class="pills" id="catPills"></div>
+    <div class="section-title">
+      <span id="t-catalogTitle">সব গান (৩ কলাম গ্রিড)</span>
+      <small id="songCount" style="color:var(--muted)"></small>
+    </div>
+    <div class="grid-3" id="songGrid"></div>
+  </section>
+
+  <!-- SEARCH -->
+  <section id="page-search" class="page">
+    <div class="panel">
+      <h3 id="t-searchTitle">গান খুঁজুন</h3>
+      <input type="text" id="searchInput" placeholder="গানের নাম বা ক্যাটাগরি লিখুন..." oninput="renderSearch()" />
+    </div>
+    <div class="grid-3" id="searchGrid"></div>
+  </section>
+
+  <!-- UPLOAD -->
+  <section id="page-upload" class="page">
+    <div class="panel">
+      <h3 id="t-uploadTitle">নতুন গান আপলোড করুন</h3>
+      <input type="text" id="upTitle" placeholder="গানের নাম" />
+      <select class="full" id="upCat">
+        <option value="Bangla">Bangla</option>
+        <option value="Hindi">Hindi</option>
+        <option value="Gojol">Gojol</option>
+        <option value="DJ Remix">DJ Remix</option>
+      </select>
+      <input type="text" id="upDur" placeholder="সময় (যেমন: 3:45)" value="3:40" />
+      <button class="primary" onclick="uploadSong()" id="t-uploadBtn">গান যোগ করুন</button>
+    </div>
+  </section>
+
+  <!-- LIBRARY & SUPPORT -->
+  <section id="page-library" class="page">
+    <div class="panel">
+      <h3 id="t-likedTitle">পছন্দের গান (Liked)</h3>
+      <div id="likedList"></div>
+    </div>
+    <div class="panel">
+      <h3 id="t-supportTitle">কাস্টমার সার্ভিস / সহায়তা কেন্দ্র</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+        ইমেইল: <b style="color:var(--teal)">hiserajulislam@gmail.com</b>
+      </p>
+      <button class="secondary" style="margin-bottom:10px;" onclick="copyEmail()">ইমেইল কপি করুন</button>
+      <input type="text" id="ticketSub" placeholder="সমস্যার বিষয়" />
+      <textarea id="ticketMsg" rows="3" placeholder="বিস্তারিত লিখুন..."></textarea>
+      <button class="primary" onclick="submitTicket()">টিকিট সাবমিট করুন</button>
+      <div id="ticketList" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- ACCOUNT (5-in-1 Auth) -->
+  <section id="page-account" class="page">
+    <div class="panel" style="text-align:center;">
+      <div class="logo-box" style="margin:0 auto 10px;width:52px;height:52px;">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <text x="8" y="42" font-size="28" font-weight="900" fill="#0b1116" font-family="system-ui, sans-serif">ST</text>
+          <rect x="46" y="20" width="4" height="24" rx="2" fill="#0b1116"/>
+          <rect x="52" y="14" width="4" height="36" rx="2" fill="#0b1116"/>
+        </svg>
+      </div>
+      <h3>SerajulMusic ST Account</h3>
+      <p id="authStatus" style="font-size:12px;color:var(--teal);margin-top:4px;">লগইন করা নেই (ডেমো: serajul / 1234)</p>
+    </div>
+
+    <div class="tab-row">
+      <button class="pill active" onclick="setAuthMode('login', this)">লগইন</button>
+      <button class="pill" onclick="setAuthMode('register', this)">রেজিস্ট্রেশন</button>
+      <button class="pill" onclick="setAuthMode('forgotPass', this)">ফরগট পাসওয়ার্ড</button>
+      <button class="pill" onclick="setAuthMode('forgotId', this)">ফরগট আইডি</button>
+      <button class="pill" onclick="logout()">লগআউট</button>
+    </div>
+
+    <div class="panel" id="authFormPanel">
+      <input type="text" id="authUser" placeholder="ইউজার আইডি বা ইমেইল" />
+      <input type="password" id="authPass" placeholder="পাসওয়ার্ড" />
+      <button class="primary" id="authSubmitBtn" onclick="handleAuth()">লগইন করুন</button>
+    </div>
+  </section>
+</main>
+
+<!-- Floating Mini Player -->
+<div class="mini-player">
+  <div class="mini-meta">
+    <b id="mpTitle">গান নির্বাচন করুন</b>
+    <small id="mpSub">SerajulMusic • ST</small>
+  </div>
+  <div class="mini-ctrl">
+    <button class="secondary" onclick="prevSong()">⏮</button>
+    <button class="play-sm" style="width:32px;height:32px;font-size:12px;" id="mpPlayBtn" onclick="togglePlay()">▶</button>
+    <button class="secondary" onclick="nextSong()">⏭</button>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav>
+  <button class="active" onclick="goPage('home', this)"><span class="ico">🏠</span><span id="n-home">হোম</span></button>
+  <button onclick="goPage('search', this)"><span class="ico">🔍</span><span id="n-search">সার্চ</span></button>
+  <button onclick="goPage('upload', this)"><span class="ico">➕</span><span id="n-upload">আপলোড</span></button>
+  <button onclick="goPage('library', this)"><span class="ico">📚</span><span id="n-lib">লাইব্রেরি</span></button>
+  <button onclick="goPage('account', this)"><span class="ico">👤</span><span id="n-acc">অ্যাকাউন্ট</span></button>
+</nav>
+
+<script>
+  const languages = [
+    ["bn","বাংলা"],["en","English"],["hi","हिन्दी"],["ur","اردو (RTL)"],["ar","العربية (RTL)"],
+    ["ta","தமிழ்"],["te","తెలుగు"],["mr","मराठी"],["gu","ગુજરાતી"],["pa","ਪੰਜਾਬੀ"],
+    ["ml","മലയാളം"],["kn","ಕನ್ನಡ"],["or","ଓଡ଼ିଆ"],["as","অসমীয়া"],["es","Español"],["fr","Français"]
+  ];
+
+  const i18n = {
+    bn: { heroTitle:"স্বাগতম SerajulMusic-এ", heroSub:"এক সারিতে ৩টি করে অরিজিনাল গান, গজল ও ডিজে রিমিক্স উপভোগ করুন।", playAll:"প্লে", catalogTitle:"সব গান (৩ কলাম গ্রিড)", home:"হোম", search:"সার্চ", upload:"আপলোড", lib:"লাইব্রেরি", acc:"অ্যাকাউন্ট" },
+    en: { heroTitle:"Welcome to SerajulMusic", heroSub:"Enjoy original songs, gojols & DJ remixes in a crisp 3-column grid.", playAll:"Play", catalogTitle:"All Songs (3-Column Grid)", home:"Home", search:"Search", upload:"Upload", lib:"Library", acc:"Account" },
+    hi: { heroTitle:"SerajulMusic में स्वागत है", heroSub:"3-कॉलम ग्रिड में ओरिजिनल गाने और रीमिक्स सुनें।", playAll:"प्ले", catalogTitle:"सभी गाने", home:"होम", search:"सर्च", upload:"अपलोड", lib:"लाइब्रेरी", acc:"अकाउंट" },
+    ur: { heroTitle:"SerajulMusic میں خوش آمدید", heroSub:"اپنے پسندیدہ گانے اور نعتیں سنیں۔", playAll:"چلائیں", catalogTitle:"تمام گانے", home:"ہوم", search:"تلاش", upload:"اپ لوڈ", lib:"لائبریری", acc:"اکاؤنٹ" },
+    ar: { heroTitle:"مرحباً بك في SerajulMusic", heroSub:"استمع إلى الأغاني الأصلية والريمكس.", playAll:"تشغيل", catalogTitle:"جميع الأغاني", home:"الرئيسية", search:"بحث", upload:"رفع", lib:"المكتبة", acc:"الحساب" }
+  };
+
+  let songs = [
+    { id:1, title:"রং নাম্বার ভালোবাসা", cat:"Bangla", dur:"3:42", bg:"linear-gradient(135deg,#2bc5b4,#133a4a)", ico:"🎵" },
+    { id:2, title:"লবণগোলার মেয়ে", cat:"Bangla", dur:"4:05", bg:"linear-gradient(135deg,#f5c542,#694b0e)", ico:"🎶" },
+    { id:3, title:"কপিরাইটের ফাঁদে সর্বনাশ", cat:"Bangla", dur:"3:28", bg:"linear-gradient(135deg,#ff5c6c,#4a1524)", ico:"🔥" },
+    { id:4, title:"ও মায়াবতী (DJ Mix)", cat:"DJ Remix", dur:"4:18", bg:"linear-gradient(135deg,#7c4dff,#1c1c3c)", ico:"🎧" },
+    { id:5, title:"মনের মানুষ তুমি", cat:"Bangla", dur:"3:55", bg:"linear-gradient(135deg,#00c6ff,#004e92)", ico:"💙" },
+    { id:6, title:"হাম বারেইলি ওয়ালে হ্যায়", cat:"Gojol", dur:"5:10", bg:"linear-gradient(135deg,#26a69a,#0e2f2c)", ico:"🕌" },
+    { id:7, title:"চাঁদনী রাতের গান", cat:"Bangla", dur:"3:19", bg:"linear-gradient(135deg,#ffb74d,#5d3a1a)", ico:"🌙" },
+    { id:8, title:"দিল কি বাত", cat:"Hindi", dur:"4:01", bg:"linear-gradient(135deg,#ec407a,#4a142c)", ico:"💖" },
+    { id:9, title:"বাস স্টপে দেখা", cat:"Bangla", dur:"3:33", bg:"linear-gradient(135deg,#42a5f5,#102a43)", ico:"🚌" },
+    { id:10, title:"সুফি বিট রিমিক্স", cat:"DJ Remix", dur:"3:50", bg:"linear-gradient(135deg,#ab47bc,#2c1033)", ico:"⚡" },
+    { id:11, title:"নবীর প্রেমে মন পাগল", cat:"Gojol", dur:"4:44", bg:"linear-gradient(135deg,#66bb6a,#153318)", ico:"✨" },
+    { id:12, title:"স্বপ্নের শহর কলকাতা", cat:"Bangla", dur:"3:27", bg:"linear-gradient(135deg,#ffa726,#4e2600)", ico:"🌃" }
+  ];
+
+  let likedIds = JSON.parse(localStorage.getItem("sm_likes") || "[]");
+  let tickets = JSON.parse(localStorage.getItem("sm_tickets") || "[]");
+  let currentCat = "All";
+  let currentIdx = -1;
+  let isPlaying = false;
+  let authMode = "login";
+  let audioCtx = null, osc = null;
+
+  function init() {
+    const sel = document.getElementById("langSelect");
+    languages.forEach(([c,n]) => {
+      const o = document.createElement("option");
+      o.value = c; o.textContent = n;
+      sel.appendChild(o);
+    });
+    renderCats();
+    renderSongs();
+    renderLiked();
+    renderTickets();
+  }
+
+  function toast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    setTimeout(() => t.style.display = "none", 2000);
+  }
+
+  function changeLang(code) {
+    document.documentElement.dir = (code === "ur" || code === "ar") ? "rtl" : "ltr";
+    const t = i18n[code] || i18n.bn;
+    document.getElementById("t-heroTitle").textContent = t.heroTitle;
+    document.getElementById("t-heroSub").textContent = t.heroSub;
+    document.getElementById("t-playAll").textContent = t.playAll;
+    document.getElementById("t-catalogTitle").textContent = t.catalogTitle;
+    document.getElementById("n-home").textContent = t.home;
+    document.getElementById("n-search").textContent = t.search;
+    document.getElementById("n-upload").textContent = t.upload;
+    document.getElementById("n-lib").textContent = t.lib;
+    document.getElementById("n-acc").textContent = t.acc;
+    toast("ভাষা পরিবর্তন হয়েছে: " + code.toUpperCase());
+  }
+
+  function goPage(id, btn) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById("page-" + id).classList.add("active");
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    if (id === "search") renderSearch();
+  }
+
+  function renderCats() {
+    const cats = ["All", "Bangla", "Hindi", "Gojol", "DJ Remix"];
+    document.getElementById("catPills").innerHTML = cats.map(c =>
+      `<button class="pill ${c===currentCat?'active':''}" onclick="setCat('${c}')">${c}</button>`
+    ).join("");
+  }
+
+  function setCat(c) {
+    currentCat = c;
+    renderCats();
+    renderSongs();
+  }
+
+  function cardHTML(s) {
+    const idx = songs.findIndex(x => x.id === s.id);
+    const liked = likedIds.includes(s.id);
+    return `
+      <div class="song-card">
+        <div class="cover" style="background:${s.bg}" onclick="playSong(${idx})">
+          <span>${s.ico}</span>
+          <span class="dur">${s.dur}</span>
+        </div>
+        <div class="song-info">
+          <div class="song-title">${s.title}</div>
+          <div class="song-cat">${s.cat}</div>
+          <div class="card-actions">
+            <button class="icon-btn ${liked?'liked':''}" onclick="toggleLike(${s.id})">${liked?'♥':'♡'}</button>
+            <button class="play-sm" onclick="playSong(${idx})">▶</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderSongs() {
+    const list = currentCat === "All" ? songs : songs.filter(s => s.cat === currentCat);
+    document.getElementById("songCount").textContent = list.length + " গান";
+    document.getElementById("songGrid").innerHTML = list.map(cardHTML).join("");
+  }
+
+  function renderSearch() {
+    const q = document.getElementById("searchInput").value.toLowerCase();
+    const list = songs.filter(s => s.title.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q));
+    document.getElementById("searchGrid").innerHTML = list.map(cardHTML).join("");
+  }
+
+  function toggleLike(id) {
+    if (likedIds.includes(id)) likedIds = likedIds.filter(x => x !== id);
+    else likedIds.push(id);
+    localStorage.setItem("sm_likes", JSON.stringify(likedIds));
+    renderSongs();
+    renderLiked();
+  }
+
+  function renderLiked() {
+    const el = document.getElementById("likedList");
+    const list = songs.filter(s => likedIds.includes(s.id));
+    if (!list.length) { el.innerHTML = "<small style='color:var(--muted)'>এখনো কোনো গান লাইক করা হয়নি।</small>"; return; }
+    el.innerHTML = list.map(s => `<div class="list-item"><span>${s.title}</span><button class="play-sm" onclick="playSong(${songs.findIndex(x=>x.id===s.id)})">▶</button></div>`).join("");
+  }
+
+  function playTone() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      stopTone();
+      osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 260 + (currentIdx * 35);
+      gain.gain.value = 0.05;
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start();
+      setTimeout(stopTone, 1200);
+    } catch(e){}
+  }
+  function stopTone() { if (osc) { try{osc.stop();}catch(e){} osc = null; } }
+
+  function playSong(idx) {
+    currentIdx = idx;
+    isPlaying = true;
+    const s = songs[idx];
+    document.getElementById("mpTitle").textContent = s.title;
+    document.getElementById("mpSub").textContent = s.cat + " • " + s.dur;
+    document.getElementById("mpPlayBtn").textContent = "⏸";
+    playTone();
+    toast("চলছে: " + s.title);
+  }
+  function togglePlay() {
+    if (currentIdx === -1) return playSong(0);
+    isPlaying = !isPlaying;
+    document.getElementById("mpPlayBtn").textContent = isPlaying ? "⏸" : "▶";
+    if (isPlaying) playTone(); else stopTone();
+  }
+  function nextSong() { playSong((currentIdx + 1) % songs.length); }
+  function prevSong() { playSong((currentIdx - 1 + songs.length) % songs.length); }
+
+  function uploadSong() {
+    const title = document.getElementById("upTitle").value.trim();
+    const cat = document.getElementById("upCat").value;
+    const dur = document.getElementById("upDur").value.trim() || "3:30";
+    if (!title) return toast("গানের নাম লিখুন!");
+    songs.unshift({ id: Date.now(), title, cat, dur, bg:"linear-gradient(135deg,#f5c542,#2bc5b4)", ico:"🎤" });
+    document.getElementById("upTitle").value = "";
+    renderSongs();
+    toast("নতুন গান যোগ হয়েছে!");
+  }
+
+  function copyEmail() {
+    navigator.clipboard?.writeText("hiserajulislam@gmail.com");
+    toast("ইমেইল কপি হয়েছে!");
+  }
+  function submitTicket() {
+    const sub = document.getElementById("ticketSub").value.trim();
+    const msg = document.getElementById("ticketMsg").value.trim();
+    if (!sub || !msg) return toast("সব ঘর পূরণ করুন!");
+    tickets.unshift({ sub, msg, time: new Date().toLocaleDateString() });
+    localStorage.setItem("sm_tickets", JSON.stringify(tickets));
+    document.getElementById("ticketSub").value = "";
+    document.getElementById("ticketMsg").value = "";
+    renderTickets();
+    toast("টিকিট সাবমিট হয়েছে!");
+  }
+  function renderTickets() {
+    const el = document.getElementById("ticketList");
+    if (!tickets.length) return;
+    el.innerHTML = tickets.map(t => `<div class="list-item"><span><b>${t.sub}</b><br><small style="color:var(--muted)">${t.time}</small></span><small style="color:var(--teal)">Open</small></div>`).join("");
+  }
+
+  function setAuthMode(mode, btn) {
+    authMode = mode;
+    document.querySelectorAll("#page-account .pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    const passEl = document.getElementById("authPass");
+    const submitBtn = document.getElementById("authSubmitBtn");
+    passEl.style.display = (mode === "forgotPass" || mode === "forgotId") ? "none" : "block";
+    submitBtn.textContent = mode === "login" ? "লগইন করুন" : mode === "register" ? "অ্যাকাউন্ট খুলুন" : "রিসেট লিঙ্ক পাঠান";
+  }
+  function handleAuth() {
+    const u = document.getElementById("authUser").value.trim();
+    if (!u) return toast("ইউজার আইডি লিখুন!");
+    document.getElementById("authStatus").textContent = authMode === "login" ? "লগইন সফল: " + u : "সফল: " + u;
+    toast("সম্পন্ন হয়েছে!");
+  }
+  function logout() {
+    document.getElementById("authStatus").textContent = "লগআউট হয়েছে (ডেমো: serajul / 1234)";
+    toast("লগআউট সফল");
+  }
+
+  init();
+</script>
+</body>
+</html>
