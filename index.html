@@ -374,7 +374,7 @@
         <h2 id="t-heroTitle">স্বাগতম SerajulMusic-এ</h2>
         <p id="t-heroSub">এক সারিতে ৩টি করে অরিজিনাল গান, গজল ও ডিজে রিমিক্স উপভোগ করুন।</p>
       </div>
-      <button class="hero-btn" onclick="playSong(0)">▶ <span id="t-playAll">প্লে</span></button>
+      <button class="hero-btn" onclick="playSong(1)">▶ <span id="t-playAll">প্লে</span></button>
     </div>
 
     <div class="pills" id="catPills"></div>
@@ -498,7 +498,7 @@
 
   let songs = [
     { id:1, title:"রং নাম্বার ভালোবাসা", cat:"Bangla", dur:"3:42", bg:"linear-gradient(135deg,#2bc5b4,#133a4a)", ico:"🎵" },
-    { id:2, title:"লবণগোলার মেয়ে", cat:"Bangla", dur:"4:05", bg:"linear-gradient(135deg,#f5c542,#694b0e)", ico:"🎶" },
+    { id:2, title:"চরলবনগোলার মেয়ে", cat:"Bangla", dur:"4:05", bg:"linear-gradient(135deg,#f5c542,#694b0e)", ico:"🎶", src:"চরলবনগোলার মেয়ে.mp3" },
     { id:3, title:"কপিরাইটের ফাঁদে সর্বনাশ", cat:"Bangla", dur:"3:28", bg:"linear-gradient(135deg,#ff5c6c,#4a1524)", ico:"🔥" },
     { id:4, title:"ও মায়াবতী (DJ Mix)", cat:"DJ Remix", dur:"4:18", bg:"linear-gradient(135deg,#7c4dff,#1c1c3c)", ico:"🎧" },
     { id:5, title:"মনের মানুষ তুমি", cat:"Bangla", dur:"3:55", bg:"linear-gradient(135deg,#00c6ff,#004e92)", ico:"💙" },
@@ -518,6 +518,12 @@
   let isPlaying = false;
   let authMode = "login";
   let audioCtx = null, osc = null;
+  let audio = new Audio();
+
+  audio.addEventListener("ended", () => {
+    isPlaying = false;
+    document.getElementById("mpPlayBtn").textContent = "▶";
+  });
 
   function init() {
     const sel = document.getElementById("langSelect");
@@ -577,139 +583,3 @@
 
   function cardHTML(s) {
     const idx = songs.findIndex(x => x.id === s.id);
-    const liked = likedIds.includes(s.id);
-    return `
-      <div class="song-card">
-        <div class="cover" style="background:${s.bg}" onclick="playSong(${idx})">
-          <span>${s.ico}</span>
-          <span class="dur">${s.dur}</span>
-        </div>
-        <div class="song-info">
-          <div class="song-title">${s.title}</div>
-          <div class="song-cat">${s.cat}</div>
-          <div class="card-actions">
-            <button class="icon-btn ${liked?'liked':''}" onclick="toggleLike(${s.id})">${liked?'♥':'♡'}</button>
-            <button class="play-sm" onclick="playSong(${idx})">▶</button>
-          </div>
-        </div>
-      </div>`;
-  }
-
-  function renderSongs() {
-    const list = currentCat === "All" ? songs : songs.filter(s => s.cat === currentCat);
-    document.getElementById("songCount").textContent = list.length + " গান";
-    document.getElementById("songGrid").innerHTML = list.map(cardHTML).join("");
-  }
-
-  function renderSearch() {
-    const q = document.getElementById("searchInput").value.toLowerCase();
-    const list = songs.filter(s => s.title.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q));
-    document.getElementById("searchGrid").innerHTML = list.map(cardHTML).join("");
-  }
-
-  function toggleLike(id) {
-    if (likedIds.includes(id)) likedIds = likedIds.filter(x => x !== id);
-    else likedIds.push(id);
-    localStorage.setItem("sm_likes", JSON.stringify(likedIds));
-    renderSongs();
-    renderLiked();
-  }
-
-  function renderLiked() {
-    const el = document.getElementById("likedList");
-    const list = songs.filter(s => likedIds.includes(s.id));
-    if (!list.length) { el.innerHTML = "<small style='color:var(--muted)'>এখনো কোনো গান লাইক করা হয়নি।</small>"; return; }
-    el.innerHTML = list.map(s => `<div class="list-item"><span>${s.title}</span><button class="play-sm" onclick="playSong(${songs.findIndex(x=>x.id===s.id)})">▶</button></div>`).join("");
-  }
-
-  function playTone() {
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      stopTone();
-      osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = 260 + (currentIdx * 35);
-      gain.gain.value = 0.05;
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start();
-      setTimeout(stopTone, 1200);
-    } catch(e){}
-  }
-  function stopTone() { if (osc) { try{osc.stop();}catch(e){} osc = null; } }
-
-  function playSong(idx) {
-    currentIdx = idx;
-    isPlaying = true;
-    const s = songs[idx];
-    document.getElementById("mpTitle").textContent = s.title;
-    document.getElementById("mpSub").textContent = s.cat + " • " + s.dur;
-    document.getElementById("mpPlayBtn").textContent = "⏸";
-    playTone();
-    toast("চলছে: " + s.title);
-  }
-  function togglePlay() {
-    if (currentIdx === -1) return playSong(0);
-    isPlaying = !isPlaying;
-    document.getElementById("mpPlayBtn").textContent = isPlaying ? "⏸" : "▶";
-    if (isPlaying) playTone(); else stopTone();
-  }
-  function nextSong() { playSong((currentIdx + 1) % songs.length); }
-  function prevSong() { playSong((currentIdx - 1 + songs.length) % songs.length); }
-
-  function uploadSong() {
-    const title = document.getElementById("upTitle").value.trim();
-    const cat = document.getElementById("upCat").value;
-    const dur = document.getElementById("upDur").value.trim() || "3:30";
-    if (!title) return toast("গানের নাম লিখুন!");
-    songs.unshift({ id: Date.now(), title, cat, dur, bg:"linear-gradient(135deg,#f5c542,#2bc5b4)", ico:"🎤" });
-    document.getElementById("upTitle").value = "";
-    renderSongs();
-    toast("নতুন গান যোগ হয়েছে!");
-  }
-
-  function copyEmail() {
-    navigator.clipboard?.writeText("hiserajulislam@gmail.com");
-    toast("ইমেইল কপি হয়েছে!");
-  }
-  function submitTicket() {
-    const sub = document.getElementById("ticketSub").value.trim();
-    const msg = document.getElementById("ticketMsg").value.trim();
-    if (!sub || !msg) return toast("সব ঘর পূরণ করুন!");
-    tickets.unshift({ sub, msg, time: new Date().toLocaleDateString() });
-    localStorage.setItem("sm_tickets", JSON.stringify(tickets));
-    document.getElementById("ticketSub").value = "";
-    document.getElementById("ticketMsg").value = "";
-    renderTickets();
-    toast("টিকিট সাবমিট হয়েছে!");
-  }
-  function renderTickets() {
-    const el = document.getElementById("ticketList");
-    if (!tickets.length) return;
-    el.innerHTML = tickets.map(t => `<div class="list-item"><span><b>${t.sub}</b><br><small style="color:var(--muted)">${t.time}</small></span><small style="color:var(--teal)">Open</small></div>`).join("");
-  }
-
-  function setAuthMode(mode, btn) {
-    authMode = mode;
-    document.querySelectorAll("#page-account .pill").forEach(p => p.classList.remove("active"));
-    btn.classList.add("active");
-    const passEl = document.getElementById("authPass");
-    const submitBtn = document.getElementById("authSubmitBtn");
-    passEl.style.display = (mode === "forgotPass" || mode === "forgotId") ? "none" : "block";
-    submitBtn.textContent = mode === "login" ? "লগইন করুন" : mode === "register" ? "অ্যাকাউন্ট খুলুন" : "রিসেট লিঙ্ক পাঠান";
-  }
-  function handleAuth() {
-    const u = document.getElementById("authUser").value.trim();
-    if (!u) return toast("ইউজার আইডি লিখুন!");
-    document.getElementById("authStatus").textContent = authMode === "login" ? "লগইন সফল: " + u : "সফল: " + u;
-    toast("সম্পন্ন হয়েছে!");
-  }
-  function logout() {
-    document.getElementById("authStatus").textContent = "লগআউট হয়েছে (ডেমো: serajul / 1234)";
-    toast("লগআউট সফল");
-  }
-
-  init();
-</script>
-</body>
-</html>
